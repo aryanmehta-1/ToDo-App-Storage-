@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced To-Do App</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+.left {
+  width: 40%;
+  background: #f4f4f4;
+  padding: 20px;
+  border-right: 2px solid #ddd;
+  overflow-y: auto;
+}
+
+.right {
+  width: 60%;
+  padding: 20px;
+}
+
+textarea {
+  width: 100%;
+  height: 80px;
+  font-size: 16px;
+  padding: 10px;
+}
+
+.task {
+  background: #fff;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+}
+
+.task.completed span {
+  text-decoration: line-through;
+  color: gray;
+}
+
+.actions button {
+  margin-left: 5px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-size: 16px;
+}
+
+.delete {
+  color: red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- LEFT PANE -->
+  <div class="left">
+    <h2>Tasks</h2>
+    <div id="taskList"></div>
+  </div>
+
+  <!-- RIGHT PANE -->
+  <div class="right">
+    <h2>Add Task</h2>
+    <textarea id="taskInput" placeholder="Type task and press ENTER..."></textarea>
+  </div>
+
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+const taskList = document.getElementById("taskList");
+const input = document.getElementById("taskInput");
+
+// Render tasks
+function renderTasks() {
+  taskList.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const taskDiv = document.createElement("div");
+
+    taskDiv.className = "task " + (task.completed ? "completed" : "");
+
+    const leftPart = document.createElement("div");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.completed;
+
+    checkbox.onchange = () => {
+      tasks[index].completed = checkbox.checked;
+      saveTasks();
+    };
+
+    const span = document.createElement("span");
+    span.textContent = task.text;
+    span.style.marginLeft = "10px";
+
+    leftPart.appendChild(checkbox);
+    leftPart.appendChild(span);
+
+    // ACTION BUTTONS
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    // EDIT BUTTON
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "✏";
+
+    editBtn.onclick = () => {
+      const newText = prompt("Edit task:", task.text);
+
+      if (newText !== null && newText.trim() !== "") {
+        tasks[index].text = newText.trim();
+        saveTasks();
+      }
+    };
+
+    // DELETE BUTTON
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "✖";
+    deleteBtn.className = "delete";
+
+    deleteBtn.onclick = () => {
+      tasks.splice(index, 1);
+      saveTasks();
+    };
+
+    actions.appendChild(editBtn);
+    actions.appendChild(deleteBtn);
+
+    taskDiv.appendChild(leftPart);
+    taskDiv.appendChild(actions);
+
+    taskList.appendChild(taskDiv);
+  });
+
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+  renderTasks();
+}
+
+// ENTER KEY TO ADD TASK
+input.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    tasks.push({
+      text: text,
+      completed: false
+    });
+
+    input.value = "";
+
+    saveTasks();
+  }
+});
+
+// Initial load
+renderTasks();
+</script>
+
+</body>
+</html>
